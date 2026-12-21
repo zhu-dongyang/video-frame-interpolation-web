@@ -79,6 +79,8 @@ npm run preview   # 本地预览构建产物
 | GET | `/api/video/download/:taskId` | 下载结果视频 |
 | DELETE | `/api/video/:videoId` | 删除视频及相关文件 |
 
+上传分两阶段反馈：进度到 100% 表示数据已发完，此时切换为"正在解析视频…"（服务端 ffprobe 校验）； xhr 设 5 分钟总超时，网络中断或半开连接会明确提示，不会永久卡在 100%。
+
 ## 局域网 / IP 访问
 
 前端已监听所有网卡（`host: '0.0.0.0'`），并通过 `allowedHosts: true` 放行 IP 来源的 Host 校验——Vite 6 默认会拦截，缺少这项手机访问会看到 "Blocked request"。
@@ -94,4 +96,4 @@ npm run preview   # 本地预览构建产物
 - 导入本仓库，框架预设选 Vite；
 - 构建命令 `npm run build`，输出目录 `dist`；
 - 环境变量设置 `VITE_API_BASE_URL=https://你的后端域名`；
-- 后端 CORS 需放行该 Vercel 域名（在后端 `.env` 的 `CORS_ORIGIN` 中配置）。
+- 后端已允许任意来源跨域访问，无需额外配置。

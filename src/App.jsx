@@ -19,6 +19,7 @@ export default function App() {
 
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [processingUpload, setProcessingUpload] = useState(false); // 数据已发完，等待服务端解析校验
   const [submitting, setSubmitting] = useState(false);
 
   const [task, setTask] = useState(null); // { taskId, status, progress, processedFrames, totalFrames, error }
@@ -43,8 +44,9 @@ export default function App() {
     setGlobalError('');
     setUploading(true);
     setUploadProgress(0);
+    setProcessingUpload(false);
     try {
-      const data = await uploadVideo(file, setUploadProgress);
+      const data = await uploadVideo(file, setUploadProgress, () => setProcessingUpload(true));
       setVideoId(data.videoId);
       setVideoInfo(data.videoInfo);
       setFileName(file.name);
@@ -56,6 +58,7 @@ export default function App() {
       setGlobalError(err.message);
     } finally {
       setUploading(false);
+      setProcessingUpload(false);
     }
   };
 
@@ -167,6 +170,7 @@ export default function App() {
           onUpload={handleUpload}
           uploading={uploading}
           uploadProgress={uploadProgress}
+          processingUpload={processingUpload}
           disabled={Boolean(videoId)}
         />
 

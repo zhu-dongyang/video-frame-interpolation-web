@@ -19,14 +19,22 @@ async function request(path, options = {}) {
   return data;
 }
 
-/** 上传视频，通过 XMLHttpRequest 上报上传进度。 */
-export function uploadVideo(file, onProgress) {
+/** 上传视频，通过 XMLHttpRequest 上报上传进度。onUploaded 在进度到 100% 时触发一次。 */
+export function uploadVideo(file, onProgress, onUploaded) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', `${API_BASE}/api/video/upload`);
+    // 大文件在慢速移动网络可能耗时较久，给足 5 分钟总超时，避免半开连接永久挂起
+    xhr.timeout = 5 * 60 * 1000;
+    let notifiedUploaded = false;
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) {
-        onProgress(Math.round((event.loaded / event.total) * 100));
+        const pct = Math.round((event.loaded / event.total) * 100);
+        onProgress(pct);
+        if (pct >= 100 && !notifiedUploaded) {
+          notifiedUploaded = true;
+          if (onUploaded) onUploaded();
+        }
       }
     };
     xhr.onload = () => {
@@ -44,6 +52,8 @@ export function uploadVideo(file, onProgress) {
       }
     };
     xhr.onerror = () => reject(new Error('网络连接失败，请重试'));
+    xhr.onabort = () => reject(new Error('上传已中断，请重试'));
+    xhr.ontimeout = () => reject(new Error('上传超时，请检查网络后重试'));
     const form = new FormData();
     form.append('file', file);
     xhr.send(form);
