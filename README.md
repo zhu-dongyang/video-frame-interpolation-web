@@ -81,6 +81,8 @@ npm run preview   # 本地预览构建产物
 
 上传分两阶段反馈：进度到 100% 表示数据已发完，此时切换为"正在解析视频…"（服务端 ffprobe 校验）； xhr 设 5 分钟总超时，网络中断或半开连接会明确提示，不会永久卡在 100%。
 
+进度面板会显示本次补帧实际使用的运算后端标签：`GPU 加速`（绿色，`backend=cuda`）或 `CPU 模式`（`backend=cpu`）。该字段由后端 `/api/video/progress` 返回，取到后即固定显示，方便确认 GPU 是否真正生效。
+
 ## 局域网 / IP 访问
 
 前端已监听所有网卡（`host: '0.0.0.0'`），并通过 `allowedHosts: true` 放行 IP 来源的 Host 校验——Vite 6 默认会拦截，缺少这项手机访问会看到 "Blocked request"。

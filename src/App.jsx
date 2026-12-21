@@ -88,6 +88,7 @@ export default function App() {
         progress: 0,
         processedFrames: 0,
         totalFrames: 0,
+        backend: '',
         error: '',
       });
       setDownloadUrl('');
@@ -114,6 +115,7 @@ export default function App() {
             progress: data.progress,
             processedFrames: data.processedFrames,
             totalFrames: data.totalFrames,
+            backend: data.backend || prev.backend || '',
             error: data.error || '',
           };
           if (data.status === 'completed') {
@@ -197,6 +199,7 @@ export default function App() {
             progress={task.progress}
             processedFrames={task.processedFrames}
             totalFrames={task.totalFrames}
+            backend={task.backend}
             error={task.error}
           />
         )}

@@ -7,13 +7,19 @@ const STATUS_TEXT = {
   failed: '处理失败',
 };
 
-export default function ProgressPanel({ status, progress, processedFrames, totalFrames, error }) {
+export default function ProgressPanel({ status, progress, processedFrames, totalFrames, backend, error }) {
   const isFailed = status === 'failed';
+  const backendText = backend === 'cuda' ? 'GPU 加速' : backend === 'cpu' ? 'CPU 模式' : '';
   return (
     <section className="card">
       <div className="card-heading">
         <span className="step-badge">04</span>
         <h2>处理进度</h2>
+        {backendText && (
+          <span className={`backend-chip ${backend === 'cuda' ? 'gpu' : 'cpu'}`} title="当前光流计算的运算后端">
+            {backendText}
+          </span>
+        )}
         <span className={`status-chip ${status}`}>{STATUS_TEXT[status] || status}</span>
       </div>
       <div className="progress-track large">
